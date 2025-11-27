@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graduation Invitation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- URL Generator Interface (for you to create links) -->
+    <div class="input-container" id="inputContainer">
+        <h2>Generate Invitation Link</h2>
+        <p>Create a personalized invitation link to send to your guests</p>
+        <input 
+            type="text" 
+            id="guestName" 
+            placeholder="Enter guest's name (e.g., John Smith)"
+            onkeypress="if(event.key === 'Enter') generateLink()"
+        >
+        <button onclick="generateLink()">Generate Link</button>
+        
+        <div id="linkResult" style="display: none;">
+            <p>Copy and send this link:</p>
+            <input 
+                type="text" 
+                id="generatedLink" 
+                readonly
+            >
+            <button onclick="copyLink()">
+                Copy Link
+            </button>
+            <button onclick="resetGenerator()" style="background: #666;">
+                Generate Another
+            </button>
+        </div>
+    </div>
+
+    <!-- The actual invitation (shown when URL has a name parameter) -->
+    <div class="letter-container" id="letterContainer">
+        <div class="letter" id="letter" onclick="openLetter()">
+            <div class="letter-front">
+                <div class="envelope-flap"></div>
+                <div class="seal">🎓</div>
+                <div class="decorative-corners top-left"></div>
+                <div class="decorative-corners top-right"></div>
+                <div class="decorative-corners bottom-left"></div>
+                <div class="decorative-corners bottom-right"></div>
+                <div class="front-text">
+                    <h3>Graduation</h3>
+                    <p class="tap-text">Tap to open your invitation</p>
+                </div>
+            </div>
+            <div class="letter-back">
+                <div class="invitation-content">
+                    <!-- Image Gallery with Sky and Hills -->
+                    <div class="image-gallery">
+                        <div class="image-box">
+                            <img src="photo1.jpg" alt="Photo 1">
+                        </div>
+                        <div class="image-box">
+                            <img src="photo2.jpg" alt="Photo 2">
+                        </div>
+                        <div class="image-box">
+                            <img src="photo3.jpg" alt="Photo 3">
+                        </div>
+                    </div>
+
+                    <div class="stars-divider">✦ ✦ ✦</div>
+
+                    <h1>You are invited to the graduation ceremony of</h1>
+                    
+                    <div class="graduate-name">Hoài Thư</div>
+                    
+                    <div class="decorative-line"></div>
+
+                    <p class="dear-guest">Dear <strong id="displayName"></strong>,</p>
+                    
+                    <p class="invitation-text">
+                        "Vậy là hành trình 4 năm Đại học của tớ đang dần khép lại.
+                        Tớ mong những người thương yêu, đã hiện diện và đồng hành trong quá trình tớ trưởng thành, sẽ tham dự để cùng tớ đánh dấu cột mốc này. Sự có mặt của mọi người sẽ làm cho ngày này thêm phần rực rỡ và đáng nhớ ^.^"
+                    </p>
+
+                    <!-- Event Details -->
+                    <div class="event-details">
+                        <div class="event-left">
+                            <h4>Saturday</h4>
+                            <p>Before 08:00 AM</p>
+                            <p>--After 10:30 AM</p>
+                        </div>
+                        
+                        <div class="event-center">
+                            <div class="event-month">DECEMBER</div>
+                            <div class="event-day">20</div>
+                            <div class="event-year">2025</div>
+                        </div>
+                        
+                        <div class="event-right">
+                            <h4>Location</h4>
+                            <p>University of Science</p>
+                            <p>VNUHCM</p>
+                        </div>
+                    </div>
+
+                    <!-- Embedded Map Section -->
+                    <div class="map-container" id="mapContainer">
+                        <h3>Location Map</h3>
+                        <iframe 
+                            class="map-embed"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.631711314791!2d106.67990211178821!3d10.762840859397453!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f1c06f4e1dd%3A0x43900f1d4539a3d!2sUniversity%20of%20Science%20-%20VNUHCM!5e0!3m2!1sen!2s!4v1764044012262!5m2!1sen!2s" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                        <div class="map-controls">
+                            <button onclick="openMap()">Open in Google Maps</button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="map-button" onclick="toggleMap()">
+                            <span id="toggleMapText">Show Map Preview</span>
+                        </button>
+                        <a href="tel:+84363167903" class="phone-section">
+                            📞 +84-363-167-903
+                        </a>
+                    </div>
+
+                    <div class="stars-divider">✦ ✦ ✦</div>
+
+                    <button class="close-button" onclick="event.stopPropagation(); closeLetter();">Close Invitation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isOpened = false;
+
+        // CONFIGURATION: Update these with your actual event details
+        const EVENT_CONFIG = {
+            // Place name for display and search
+            placeName: 'University of Science - VNUHCM',
+            
+            // Google Maps share link (the short link from Google Maps)
+            shareLink: 'https://maps.app.goo.gl/onP3MpEoxjHT5Td87',
+            
+            // Optional: Use address search instead of share link
+            // address: 'University of Science, 227 Nguyen Van Cu, District 5, Ho Chi Minh City',
+        };
+
+        // Check if URL has a name parameter (guest view)
+        function checkURLParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const guestName = urlParams.get('name');
+            
+            if (guestName) {
+                // Show the invitation
+                document.getElementById('displayName').textContent = decodeURIComponent(guestName);
+                document.getElementById('inputContainer').style.display = 'none';
+                document.getElementById('letterContainer').classList.add('active');
+            } else {
+                // Show the link generator
+                document.getElementById('letterContainer').style.display = 'none';
+            }
+        }
+
+        // Generate a personalized link (for you to share)
+        function generateLink() {
+            const guestName = document.getElementById('guestName').value.trim();
+            
+            if (guestName === '') {
+                alert('Please enter a guest name');
+                return;
+            }
+
+            // Get the current page URL without query parameters
+            const baseURL = window.location.href.split('?')[0];
+            const personalizedURL = baseURL + '?name=' + encodeURIComponent(guestName);
+            
+            document.getElementById('generatedLink').value = personalizedURL;
+            document.getElementById('linkResult').style.display = 'block';
+        }
+
+        // Copy the generated link to clipboard
+        function copyLink() {
+            const linkInput = document.getElementById('generatedLink');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999); // For mobile devices
+            
+            navigator.clipboard.writeText(linkInput.value).then(() => {
+                alert('Link copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                document.execCommand('copy');
+                alert('Link copied to clipboard!');
+            });
+        }
+
+        // Reset to generate another link
+        function resetGenerator() {
+            document.getElementById('guestName').value = '';
+            document.getElementById('linkResult').style.display = 'none';
+        }
+
+        // Open the letter animation
+        function openLetter() {
+            if (!isOpened) {
+                const letter = document.getElementById('letter');
+                const front = letter.querySelector('.letter-front');
+                
+                // Start open animation
+                letter.classList.add('opened');
+                isOpened = true;
+                
+                // Hide the front after animation completes (500ms matches CSS transition)
+                setTimeout(() => {
+                    front.style.visibility = 'hidden';
+                }, 500);
+            }
+        }
+
+        // Close the letter
+        function closeLetter() {
+            const letter = document.getElementById('letter');
+            const front = letter.querySelector('.letter-front');
+            
+            // Show the front before starting close animation
+            front.style.visibility = 'visible';
+            
+            // Remove opened class to trigger closing animation
+            letter.classList.remove('opened');
+            isOpened = false;
+            
+            // Scroll back to the letter after closing
+            setTimeout(() => {
+                letter.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        // Open map with event location
+        function openMap() {
+            // If a share link is provided, use it directly (recommended)
+            if (EVENT_CONFIG.shareLink) {
+                window.open(EVENT_CONFIG.shareLink, '_blank');
+                return;
+            }
+            
+            // Otherwise, use place name or address
+            let mapUrl;
+            if (EVENT_CONFIG.placeName) {
+                const encodedPlace = encodeURIComponent(EVENT_CONFIG.placeName);
+                mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodedPlace}`;
+            } else if (EVENT_CONFIG.address) {
+                const encodedAddress = encodeURIComponent(EVENT_CONFIG.address);
+                mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+            } else {
+                alert('Location not configured. Please update EVENT_CONFIG in the code.');
+                return;
+            }
+            
+            window.open(mapUrl, '_blank');
+        }
+
+        // Toggle embedded map visibility
+        function toggleMap() {
+            const mapContainer = document.getElementById('mapContainer');
+            const toggleText = document.getElementById('toggleMapText');
+            
+            if (mapContainer.classList.contains('visible')) {
+                mapContainer.classList.remove('visible');
+                toggleText.textContent = 'Show Map Preview';
+            } else {
+                mapContainer.classList.add('visible');
+                toggleText.textContent = 'Hide Map Preview';
+                // Smooth scroll to map
+                setTimeout(() => {
+                    mapContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', checkURLParameters);
+    </script>
+</body>
+</html>
