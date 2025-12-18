@@ -506,6 +506,23 @@ body {
     margin: 5px 0;
 }
 
+.time-divider {
+    width: 1px;
+    height: 12px;
+    background: #b0a8a0;
+    margin: 4px auto;
+}
+
+.time-divider-inline {
+    display: inline-block;
+    width: 12px;
+    height: 1px;
+    background: #b0a8a0;
+    margin: 0 8px;
+    vertical-align: middle;
+    transform: translateY(-1px);
+}
+
 .map-button {
     margin-top: 12px;
     background: transparent;
